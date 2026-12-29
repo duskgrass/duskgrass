@@ -56,7 +56,7 @@ const states = ({ group, check, answers }) => group('library-states', async ({ p
     if (name === 'broken') check('it says what failed, with Try again', /could not be read/.test(t) && await p.getByRole('button', { name: 'Try again' }).count() === 1);
     if (name === 'empty') check('it says how something gets there, never 0', /shows up here by itself/.test(t) && !/\b0 /.test(t));
     if (name === 'full') check('a long name never pushes sideways', await p.evaluate(() => { const s = document.querySelector('.libshelves'); return s.scrollWidth <= s.clientWidth; }));
-    if (name === 'broken') { answers.library = states.empty; await p.getByRole('button', { name: 'Try again' }).click(); await p.waitForTimeout(150); check('and Try again reads it', /shows up here/.test(await p.locator('#open').innerText()) && !await p.getByRole('button', { name: 'Try again' }).count()); answers.library = a; }
+    if (name === 'broken') { answers.library = states.empty; await p.getByRole('button', { name: 'Try again' }).click(); await p.waitForFunction(() => /shows up here/.test(document.querySelector('#open').innerText), null, { timeout: 15000 }).catch(() => {}); check('and Try again reads it', /shows up here/.test(await p.locator('#open').innerText()) && !await p.getByRole('button', { name: 'Try again' }).count()); answers.library = a; }
     else await shot(p, `library-${name}-${w}`);
     if (name === 'broken') { const q = await page('/', w, h); await q.fill('#find', 'library'); await q.keyboard.press('Enter'); await q.waitForSelector('.libretry'); await shot(q, `library-${name}-${w}`); await q.close(); }
     await p.close();
