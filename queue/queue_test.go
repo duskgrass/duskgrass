@@ -71,10 +71,12 @@ func TestGates(t *testing.T) {
 	if q.Add(item("nobody", "x", 1, false)) == nil {
 		t.Error("a kind nobody does was taken")
 	}
+	w.set(func() { w.playing = true }) // held, so the second "small" surely meets the first still waiting
 	q.Add(item("quick", "unknown size", 0, false))
 	q.Add(item("quick", "large", Large, false))
 	q.Add(item("quick", "small", 1000, false))
 	q.Add(item("quick", "small", 1000, false))
+	w.set(func() { w.playing = false })
 	until(t, "the small one goes first", func() bool { r, e := w.count(); return r == 1 && e == 1 })
 	until(t, "the others say why", func() bool {
 		s, ok := q.Get("quick", "large")
