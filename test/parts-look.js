@@ -31,6 +31,7 @@ module.exports = ({ group, check, answers, sent, state }) => group('look', async
   await p.keyboard.press('ArrowDown'); await until('Week 11'); check('the arrows go on to the next file', /only the beginning/.test(await t()));
   await p.keyboard.press('ArrowDown'); await until('onerror').catch(() => {}); check('a text can only be text', await p.locator('#look .lookin img').count() === 0 && /onerror/.test(await t()));
   await p.keyboard.press('ArrowDown'); await p.waitForSelector('#look iframe'); check('a PDF has its own frame', /^raw\?dir=.*Rental/.test(await p.getAttribute('#look iframe', 'src')));
+  await p.waitForTimeout(1500); check('and does not take the keyboard by itself', await p.evaluate(() => document.activeElement.tagName !== 'IFRAME'));
   await p.keyboard.press('ArrowDown'); await until('0:01'); check('sound shows its length', /Sound, 98 KB.*0:01/.test(await t()), await t());
   await p.keyboard.press('ArrowDown'); await until('downloads'); check('a big file on the cloud is not fetched unasked', /downloads 858\.3 MB/.test(await t()) && !asked.some(a => /all/.test(a)), await t()); await p.getByRole('button', { name: 'Download and show' }).click(); await p.waitForTimeout(100); check('and is once asked for', /all=$/.test(asked.at(-1)));
   await file('driver').focus(); await p.keyboard.press(' '); await until('Example driver'); check('Space shows a program by what it says it is', /EXE file/.test(await t()));

@@ -12,6 +12,14 @@ export function looking(kit) {
   function mark() { document.querySelectorAll('#open .file .open').forEach(b => { const on = at?.name === b.title; b.parentNode.classList.toggle('at', on); on ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); }
   const large = on => { box.classList.toggle('large', on); const b = box.querySelector('.lookbig'); if (b) b.textContent = on ? SMALL : BIG; };
 
+  /* A PDF takes the keyboard by itself as it loads, and the arrows would stop at it. Unless the mouse has been on it or it is
+     shown large, the keyboard goes back to the file in the list. */
+  let meant = false;
+  addEventListener('blur', () => setTimeout(() => {
+    if (meant || box.classList.contains('large') || document.activeElement !== box.querySelector('iframe') || !at) return;
+    const row = [...document.querySelectorAll('#open .files .open')].find(b => b.title === at.name); if (row) { window.focus(); row.focus(); }
+  }));
+
   async function show(path, x, all, whole) {
     const me = ++turn; since = Date.now(); dir = path; at = x; clear(); box.hidden = false; $('open').classList.add('looking'); mark(); draw(x, null);
     const r = await fetch(`peek?dir=${encodeURIComponent(path)}&name=${encodeURIComponent(x.name)}${all ? '&all' : ''}${whole ? '&whole' : ''}`).catch(() => null); if (me !== turn) return;
@@ -25,7 +33,7 @@ export function looking(kit) {
     const frame = el('div', 'lookin ' + v.kind); frame.tabIndex = 0; frame.setAttribute('role', 'group'); frame.setAttribute('aria-label', x.name);   // scrolls by the arrows too
     if (v.kind === 'picture') { const i = el('img'); i.alt = x.name; i.addEventListener('load', () => { if (i.naturalWidth && !v.made) facts.append(`, ${i.naturalWidth} × ${i.naturalHeight}`); }); i.addEventListener('error', failed('picture')); i.src = src(x); i.addEventListener('dblclick', () => large(!box.classList.contains('large'))); frame.append(i); }
     else if (v.kind === 'video' || v.kind === 'sound') { const m = el(v.kind === 'video' ? 'video' : 'audio'); m.controls = true; m.preload = 'metadata'; m.addEventListener('loadedmetadata', () => { if (isFinite(m.duration)) { const s = Math.round(m.duration); facts.append(`, ${s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); } }); m.addEventListener('error', () => m.hasAttribute('src') && failed(v.kind === 'video' ? 'video' : 'recording')()); m.src = src(x); frame.append(m); }
-    else if (v.kind === 'pdf') { const f = el('iframe'); f.title = x.name; f.src = src(x) + '#toolbar=0&navpanes=0&view=FitH'; frame.append(f); }
+    else if (v.kind === 'pdf') { const f = el('iframe'); f.title = x.name; f.src = src(x) + '#toolbar=0&navpanes=0&view=FitH'; frame.append(f); meant = false; frame.addEventListener('pointermove', () => { meant = true; }); }
     else if (v.kind === 'text') frame.append(...(v.mark ? [el('div', 'pageof', null, ...written(v.text))] : [el('pre', '', v.text)]));
     else if (v.kind === 'words' || v.kind === 'slides') frame.append(el('div', 'pageof', null, ...(v.words || []).flatMap(w => [w.slide && el('small', 'quiet', 'Slide ' + w.slide), el(w.head ? 'h2' : 'p', '', w.text)].filter(Boolean))));
     else if (v.kind === 'table') frame.append(sortable(v, { el, button }));
