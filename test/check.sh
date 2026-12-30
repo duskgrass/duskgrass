@@ -50,6 +50,7 @@ step "page tests"
 export TZ=Asia/Kolkata QUICK=1
 [ -n "$CHROME" ] || [ -x /usr/bin/google-chrome ] || export CHROME="$(node -p "require('playwright').chromium.executablePath()")"
 logs=$(mktemp -d)
+export NODE_OPTIONS="--require $PWD/test/settle.js"   # a fixed wait also waits for what the page asked for
 node test/words.js >"$logs/words" 2>&1 || { cat "$logs/words"; fail test/words.js; }
 node test/ownwords.js >"$logs/ownwords" 2>&1 || { cat "$logs/ownwords"; fail test/ownwords.js; }
 grep -l "require('playwright')" test/*.js | grep -vE '/pc[-.]|real\.js$|/(five|days)\.js$' | xargs -P 2 -I{} sh -c \

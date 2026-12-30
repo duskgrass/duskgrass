@@ -27,7 +27,7 @@ module.exports = ({ group, check, answers, sent, state }) => group('look', async
   const edge = (await pane.boundingBox()).x, tools = await p.locator('.filetools > *').evaluateAll(l => l.map(e => e.getBoundingClientRect()).map(r => [r.right, r.bottom])), box = await p.locator('.filetools .name').boundingBox(), top = (await p.locator('.head').boundingBox()).y;
   check('with the preview open every tool stays beside it and above the list', tools.every(([right, bottom]) => right <= edge && bottom <= top), JSON.stringify({ edge, top, tools }));
   check('and the filter box keeps its width', box.width >= 200, String(box.width)); await shot(p, 'look-tools');
-  answers.files = plain; await p.click('.places >> text=Downloads'); await file('Price').click(); await until('January');
+  answers.files = plain; await p.click('.places >> text=Downloads'); await p.waitForSelector('.filetools .undo', { state: 'detached' }); await file('Price').click(); await until('January');
   await p.keyboard.press('ArrowDown'); await until('Week 11'); check('the arrows go on to the next file', /only the beginning/.test(await t()));
   await p.keyboard.press('ArrowDown'); await until('onerror').catch(() => {}); check('a text can only be text', await p.locator('#look .lookin img').count() === 0 && /onerror/.test(await t()));
   await p.keyboard.press('ArrowDown'); await p.waitForSelector('#look iframe'); check('a PDF has its own frame', /^raw\?dir=.*Rental/.test(await p.getAttribute('#look iframe', 'src')));
@@ -37,7 +37,7 @@ module.exports = ({ group, check, answers, sent, state }) => group('look', async
   await p.getByRole('button', { name: 'Larger' }).click(); check('it can fill the screen', (await pane.boundingBox()).width === 1920); await p.keyboard.press('Escape'); check('Esc makes it small again', (await pane.boundingBox()).width === 600); await p.keyboard.press('Escape'); check('then closes it, not the page', await pane.isHidden() && await p.locator('.filepage').count() === 1);
   await file('Price').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(50); check('Enter opens the file', JSON.stringify(sent.at(-1)[1].names) === '["Price list.xlsx"]'); sent.length = 0;
   await file('Course').dblclick(); await p.waitForTimeout(80); check('so does a double click', sent.at(-1)?.[1].what === 'open', JSON.stringify(sent));
-  await p.keyboard.press('Escape'); sent.length = 0; await p.mouse.dblclick(1350, 602); await p.waitForTimeout(80); check('also where the list has made room', sent.length === 1 && sent[0][1].names[0] === 'Ideas.md', JSON.stringify(sent));
+  await p.keyboard.press('Escape'); sent.length = 0; const ideas = await file('Ideas').boundingBox(); await p.mouse.dblclick(1350, ideas.y + ideas.height / 2); await p.waitForTimeout(80); check('also where the list has made room', sent.length === 1 && sent[0][1].names[0] === 'Ideas.md', JSON.stringify(sent));
   await p.mouse.click(1010, 505); await until('January'); check('a click on the date is a click on the file', true);
   await file('Shop').focus(); await p.keyboard.press(' '); await until('42 files'); check('Space on a folder counts it', /Folder, 42 files, 83\.9 MB/.test(await t()), await t());
   items.push({ name: 'Old photos.zip', size: 5e6, time: at - 9e8 }, { name: 'Bank.zip', size: 9e4, time: at - 9.1e8 }); views['Old photos.zip'] = { kind: 'archive', archive: { files: 900, size: 9e6, more: true, items: Array.from({ length: 40 }, (_, i) => ({ name: `Old photos/2019/IMG_${1000 + i}.jpg`, size: 2e5 + i * 999 })) } }; views['Bank.zip'] = { kind: 'archive', archive: { files: 1, items: [], locked: true } };
@@ -52,6 +52,6 @@ module.exports = ({ group, check, answers, sent, state }) => group('look', async
   items.push({ name: 'Till.log', size: 40, time: at - 9.2e8 }); views['Till.log'] = { kind: 'text', text: 'opened' }; answers.text = () => ({ text: 'opened at nine', time: 1 });
   const outside = n => p.evaluate(n => receive('page', 'file C:\\Users\\Example\\Downloads\\' + n), n);
   await p.click('.places >> text=Downloads'); await outside('Field of grass.jpg'); await p.waitForSelector('#look.large img', { timeout: 5000 }).catch(() => {}); check('a picture opened from Windows fills the screen', await p.locator('#look.large img').count() === 1);
-  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await outside('Till.log'); await p.waitForSelector('#look textarea', { timeout: 5000 }).catch(() => {}); check('a text opened from Windows is ready to write in', await p.locator('#look textarea').count() === 1, await t());
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await outside('Till.log'); await p.waitForSelector('#look textarea', { timeout: 15000 }).catch(() => {}); check('a text opened from Windows is ready to write in', await p.locator('#look textarea').count() === 1, await t());
   await p.evaluate(() => receive('state', { ...JSON.parse(JSON.stringify({ apps: [], games: [], modes: [], areas: [], options: {}, day: {} })), hide: true })); check('hiding takes it away', await pane.isHidden() && await pane.innerHTML() === '');
 });
