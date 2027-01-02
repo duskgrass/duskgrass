@@ -1,5 +1,7 @@
 # Duskgrass
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-duskgrass-duskgrass-8c726408/badge.svg)](https://www.tensorblock.co/mcp/servers/github-duskgrass-duskgrass-8c726408)
+
 ## See what changed on your PC, and put it back
 
 Something is different and you don't know what. Duskgrass looks over your settings, what starts with Windows, programs, drivers, Windows itself, the default printer and sound devices, and DNS. It shows what differs and between which times, and puts a thing back where Windows allows it. Where it can't, it says so. It starts noting from the day you install it.
